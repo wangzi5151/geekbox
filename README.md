@@ -63,7 +63,7 @@ JSON 格式化 / 压缩 / 校验 · XML 格式化 · Base64 · Hash(MD5/SHA-1/25
 
 GeekBox 坚持 **最小权限 + 能力自动降级** 原则。
 
-**无需任何运行时权限** 即可使用：设备信息、内存、电池、存储、传感器、应用列表与 APK 分析、全部开发工具、全部网络诊断。
+**绝大多数功能无需运行时权限**：设备信息、内存、电池、存储、传感器、应用列表与 APK 分析、全部开发工具、全部网络诊断（个别功能例外，见下表）。仅 **WiFi 扫描** 在 Android 12 及以下需要授予位置权限，未授权时该功能受限，其余功能不受影响。
 
 以下能力受 Android 沙箱限制，遵循「有则增强，无则降级」：
 
@@ -83,7 +83,7 @@ GeekBox 坚持 **最小权限 + 能力自动降级** 原则。
 | `INTERNET` | 网络诊断（Ping/DNS/HTTP/端口/局域网） |
 | `ACCESS_NETWORK_STATE` | 判断当前网络类型 |
 | `ACCESS_WIFI_STATE` | 读取 WiFi 连接信息 |
-| `ACCESS_FINE_LOCATION` | WiFi 扫描（Android 12 及以下的扫描要求） |
+| `ACCESS_FINE_LOCATION` | WiFi 扫描（仅 Android 12 及以下需要运行时授权；不授权不影响其他功能） |
 | `NEARBY_WIFI_DEVICES` | WiFi 扫描（Android 13+，`neverForLocation`） |
 | `QUERY_ALL_PACKAGES` | 列出本机已安装应用（用于应用/APK 分析） |
 | `PACKAGE_USAGE_STATS` | 各应用流量与存储占用统计（需在系统设置中手动授予） |
@@ -147,8 +147,12 @@ app/src/main/java/com/tinyai/geekbox/
 
 ### 在 Termux / aarch64 上构建的说明
 本项目已在仅含命令行工具链的 aarch64 Termux 环境中成功构建。关键点：
-- 使用系统 `aapt2` 覆盖 x86_64 版 SDK 工具：
-  `android.aapt2FromMavenOverride=/path/to/aapt2`（见 `gradle.properties`）。
+- 使用系统 `aapt2` 覆盖 x86_64 版 SDK 工具。为避免把某个人的本机路径写死进仓库，`gradle.properties` 不再包含该配置；`gradlew` 会**仅在环境变量存在时**把路径转发为 Gradle 属性：
+  ```bash
+  export AAPT2_FROM_MAVEN_OVERRIDE=$PREFIX/bin/aapt2
+  ./gradlew assembleDebug
+  ```
+  也可以单次传入 Gradle 属性：`./gradlew assembleDebug -Pandroid.aapt2FromMavenOverride=$PREFIX/bin/aapt2`。GitHub Actions 在 x86_64 环境运行，无需设置该变量。
 - JDK 17：`export JAVA_HOME=$PREFIX/lib/jvm/java-17-openjdk`。
 
 ### 签名发布
@@ -179,10 +183,10 @@ keytool -genkeypair -v -keystore keystore/release.jks -alias geekbox \
 ---
 
 ## 🗺 Roadmap
-- [ ] Shizuku 深度集成（免 Root 的系统级能力）
-- [ ] 进程/流量/网络连接实时监控
+- [x] Shizuku 深度集成（免 Root 的系统级能力）
+- [x] 网络速率 / 连接 / 应用流量实时监控（进程管理器支持手动刷新）
 - [ ] APK 反编译级分析（DEX / 资源清单）
-- [ ] 主题自定义与深色/浅色一键切换
+- [x] 主题自定义与深色/浅色一键切换
 - [ ] 多语言（English / 简体中文）
 
 ---

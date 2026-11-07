@@ -46,4 +46,32 @@ class JsonFormatterTest {
         assertNotNull(JsonFormatter.validate("""{a:1}"""))
         assertNotNull(JsonFormatter.validate("""[1,2,"""))
     }
+
+    @Test
+    fun validateRejectsLeadingZero() {
+        assertNotNull(JsonFormatter.validate("01"))
+        assertNotNull(JsonFormatter.validate("-01"))
+        assertNotNull(JsonFormatter.validate("""{"a":00}"""))
+        assertNotNull(JsonFormatter.validate("""{"a":-01}"""))
+        assertNotNull(JsonFormatter.validate("[0123]"))
+    }
+
+    @Test
+    fun validateAcceptsZeroAndExponents() {
+        assertNull(JsonFormatter.validate("0"))
+        assertNull(JsonFormatter.validate("-0"))
+        assertNull(JsonFormatter.validate("0.5"))
+        assertNull(JsonFormatter.validate("-0.5e+10"))
+        assertNull(JsonFormatter.validate("""{"a":0,"b":[10,20.5,1e3]}"""))
+    }
+
+    @Test
+    fun minifyRejectsLeadingZero() {
+        try {
+            JsonFormatter.minify("01")
+            throw AssertionError("应当拒绝前导零")
+        } catch (e: JsonFormatter.JsonException) {
+            assert(e.message!!.contains("前导零"))
+        }
+    }
 }

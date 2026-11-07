@@ -245,4 +245,9 @@ eval "set -- $(
         tr '\n' ' '
     )" '"$@"'
 
+# Forward an optional aapt2 override (used on aarch64 Termux) only when set.
+if [ -n "${AAPT2_FROM_MAVEN_OVERRIDE:-}" ]; then
+    set -- "$@" "-Pandroid.aapt2FromMavenOverride=$AAPT2_FROM_MAVEN_OVERRIDE"
+fi
+
 exec "$JAVACMD" "$@"

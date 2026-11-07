@@ -171,7 +171,12 @@ object JsonFormatter {
             val start = pos
             if (peek() == '-') pos++
             if (peek() !in '0'..'9') throw JsonException("位置 $pos: 非法数值")
-            while (peek() in '0'..'9') pos++
+            if (peek() == '0') {
+                pos++
+                if (peek() in '0'..'9') throw JsonException("位置 $pos: 数值不能有前导零")
+            } else {
+                while (peek() in '0'..'9') pos++
+            }
             if (peek() == '.') {
                 pos++
                 if (peek() !in '0'..'9') throw JsonException("位置 $pos: 小数点后应为数字")

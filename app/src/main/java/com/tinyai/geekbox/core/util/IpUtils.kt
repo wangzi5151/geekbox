@@ -40,7 +40,7 @@ object IpUtils {
         val total = if (hostBits >= 32) 0x100000000L else 1L shl hostBits
         val hosts = when {
             hostBits == 0 -> 1L
-            hostBits == 1 -> 0L
+            hostBits == 1 -> 2L
             else -> total - 2
         }
         val first = if (hostBits <= 1) network else network + 1
